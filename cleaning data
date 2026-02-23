@@ -1,0 +1,75 @@
+library(dplyr)
+library(tidyr)
+library(tidyverse)
+library(ggplot2)
+library(knitr)
+
+
+mydata <- read_excel("C:/Users/PC/Downloads/output.xlsx")
+view(mydata)
+head(mydata)
+str(mydata)
+table <- table(mydata$gender, mydata$alcbinge, mydata$marijuan)
+table
+table1 <- table <- table(mydata$gender, mydata$alcbinge)
+table1
+row_percent <- prop.table(table1, 1) * 100
+row_
+row_percent
+rounded_row_percent <- round(row_percent,1)
+rounded_row_percent
+chisq_test <- chisq.test(table1)
+chisq_test
+chisq_test$p.value
+mydata
+
+#Plotting the bar chart for mydata
+ggplot(mydata, aes(x=urban,y=PRE_1, color=homelang, shape = homelang))+
+  geom_point()
+ggplot(mydata, aes(x=urban,fill = homelang))+geom_bar(position = "fill")+
+  labs(title = "A graph of English speakers in Rural, Urban and Surburban Areas", 
+      x="The Setting", y="The number of speakers")
+
+#The density plot for my data
+ggplot(mydata, aes(x=urban, fill=homelang))+geom_density(alpha = 0.3, linewidth = 0.7)+
+  labs(title = "A density graph of English speakers in Rural, Urban and Surburban Areas", 
+       x="The Setting", y="The number of speakers")+facet_wrap(~urban)
+#Pivot longer function
+mydata_longer <- mydata |> 
+  pivot_longer(cols = c(slfcnc08:slfcnc12),
+                              names_to = "Subject",
+                              values_to = "Scores")
+View(mydata_longer)
+
+#Further pivot longer
+mydata_longer <- mydata_longer |> 
+  pivot_longer(cols = c(achrdg08:achsls12),
+               names_to = "ArchSubject",
+               values_to = "Score")
+
+View(mydata_longer)
+
+#Bar chart for education expectation against alcohol binge
+mydata_longer |> 
+  ggplot(aes(x=alcbinge, fill=edexpect))+geom_bar(position = "fill")
+
+mynewdata <- table(mydata_longer$alcbinge, mydata_longer$edexpect)
+  chisq_test1 <- chisq.test(mynewdata)
+chisq_test1
+
+mynewdata1 <- table(mydata_longer$alcbinge, mydata_longer$gender)
+chisq_test1 <- chisq.test(mynewdata1)
+chisq_test1
+
+#Visualizing the rltshp between Gender and AlcBinge
+
+mydata_longer |> 
+  ggplot(aes(x=alcbinge, fill=gender))+geom_bar(position = "fill")
+
+mydata_longer |> 
+  ggplot(aes(x=marijuan, fill=gender))+geom_bar(position = "fill")
+
+mynewdata2 <- table(mydata_longer$marijuan, mydata_longer$gender)
+chisq_test1 <- chisq.test(mynewdata2)
+chisq_test1
+
